@@ -106,9 +106,9 @@ SESSION_SECRET=generate-a-long-random-secret      # openssl rand -hex 32
 SUPABASE_DB_PASSWORD=your-database-password
 
 # Optional — initial admin (created on first run when the DB is empty):
-ADMIN_EMAIL=admin@dodigitals.com
+ADMIN_EMAIL=dodigitals313@gmail.com
 ADMIN_NAME=Administrator
-ADMIN_PASSWORD=choose-a-strong-password
+ADMIN_PASSWORD=Babar.9370
 
 # Optional — Digital AI provider (any OpenAI-compatible API):
 # AI_API_KEY=sk-...
@@ -160,7 +160,7 @@ PORT=3000 NODE_ENV=production npm start        # serves on port 3000
 
 ## 7. First login & ownership checklist
 
-1. Open the site → log in with `ADMIN_EMAIL` / `ADMIN_PASSWORD` (default `admin@dodigitals.com` / `Admin@123!` if left unchanged).
+1. Open the site → log in with `ADMIN_EMAIL` / `ADMIN_PASSWORD` (`dodigitals313@gmail.com` / `Babar.9370` if left unchanged).
 2. **Change the admin password immediately** (Admin → System → change password).
 3. Review seeded demo content (services, courses, software, testimonials…) and replace it with your own — every field is editable in the admin panel, and all changes go live instantly.
 4. Configure Digital AI (optional): set `AI_API_KEY` (+ optional `AI_BASE_URL` / `AI_MODEL`) and redeploy/restart. Without it the assistant still appears and explains how to enable it.

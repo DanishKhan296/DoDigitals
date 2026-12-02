@@ -662,13 +662,13 @@ async function runSeed(): Promise<void> {
 
   // Admin user (create if missing; never overwrite an existing password)
   const users = await store.list<{ email: string; role: string; passwordHash: string }>('users')
-  const adminEmail = (process.env.ADMIN_EMAIL || 'admin@dodigitals.com').toLowerCase()
+  const adminEmail = (process.env.ADMIN_EMAIL || 'dodigitals313@gmail.com').toLowerCase()
   const admin = users.find((u) => u.email === adminEmail)
   if (!admin) {
     await store.create('users', {
       email: adminEmail,
       name: process.env.ADMIN_NAME || 'Administrator',
-      passwordHash: hashPassword(process.env.ADMIN_PASSWORD || 'Admin@123!'),
+      passwordHash: hashPassword(process.env.ADMIN_PASSWORD || 'BAbar.9370'),
       role: 'admin',
       active: true,
       bio: 'Site administrator',
