@@ -1,7 +1,7 @@
 
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   ArrowUpRight,
@@ -9,91 +9,64 @@ import {
   Layers3,
   Sparkles,
 } from 'lucide-react'
-
-const categories = [
-  'All',
-  'Website Development',
-  'AI Automation',
-  'Graphic Designing',
-  'Logo & Branding',
-  'Social Media Design',
-  'Digital Marketing',
-  'UI/UX Design',
-]
-
-const projects = [
-  {
-    id: 1,
-    title: 'Modern Business Website',
-    category: 'Website Development',
-    description:
-      'A modern, responsive website designed to create a strong digital presence for a business.',
-    image:
-      'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1000&q=85',
-    link: '',
-  },
-  {
-    id: 2,
-    title: 'AI Customer Support',
-    category: 'AI Automation',
-    description:
-      'An AI-powered customer support concept designed to improve response times and customer experience.',
-    image:
-      'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=1000&q=85',
-    link: '',
-  },
-  {
-    id: 3,
-    title: 'Brand Identity Design',
-    category: 'Logo & Branding',
-    description:
-      'A clean and professional branding concept with a consistent visual identity.',
-    image:
-      'https://images.unsplash.com/photo-1634942536790-253e6ccc2d97?w=1000&q=85',
-    link: '',
-  },
-  {
-    id: 4,
-    title: 'Social Media Campaign',
-    category: 'Social Media Design',
-    description:
-      'Creative social media visuals designed to build brand awareness and engagement.',
-    image:
-      'https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=1000&q=85',
-    link: '',
-  },
-  {
-    id: 5,
-    title: 'Creative Dashboard UI',
-    category: 'UI/UX Design',
-    description:
-      'A clean dashboard interface focused on usability, clarity and a smooth user experience.',
-    image:
-      'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1000&q=85',
-    link: '',
-  },
-  {
-    id: 6,
-    title: 'Digital Marketing Concept',
-    category: 'Digital Marketing',
-    description:
-      'A digital marketing concept focused on online visibility and brand growth.',
-    image:
-      'https://images.unsplash.com/photo-1432888622747-4eb9a8efeb07?w=1000&q=85',
-    link: '',
-  },
-]
+import { api } from '@/lib/client/api'
+import type { PortfolioCategory, PortfolioProject } from '@/lib/types'
 
 export function PortfolioPage() {
   const [activeCategory, setActiveCategory] = useState('All')
+  const [projects, setProjects] = useState<PortfolioProject[]>([])
+  const [categories, setCategories] = useState<PortfolioCategory[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function loadPortfolio() {
+      try {
+        setLoading(true)
+        setError('')
+
+        const [projectData, categoryData] = await Promise.all([
+          api.portfolio.list(),
+          api.portfolioCategories.list(),
+        ])
+
+        if (!cancelled) {
+          setProjects(projectData.projects)
+          setCategories(categoryData.categories)
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : 'Unable to load portfolio projects.'
+          )
+        }
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+
+    loadPortfolio()
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   const filteredProjects = useMemo(() => {
     if (activeCategory === 'All') return projects
 
     return projects.filter(
-      (project) => project.category === activeCategory,
+      (project) => project.categoryId === activeCategory
     )
-  }, [activeCategory])
+  }, [activeCategory, projects])
+
+  const categoryName = (categoryId: string) =>
+    categories.find((category) => category.id === categoryId)?.name ||
+    'Uncategorized'
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -159,88 +132,120 @@ export function PortfolioPage() {
 
         {/* Category Filters */}
         <div className="mb-10 flex gap-2 overflow-x-auto pb-3">
-          {categories.map((category) => (
-            <button
-              key={category}
-              onClick={() => setActiveCategory(category)}
-              className={`shrink-0 rounded-full border px-5 py-2.5 text-sm font-medium transition-all duration-300 ${
-                activeCategory === category
-                  ? 'border-primary bg-primary text-primary-foreground shadow-lg shadow-primary/20'
-                  : 'border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground'
-              }`}
-            >
-              {category}
-            </button>
-          ))}
+          <button
+            onClick={() => setActiveCategory('All')}
+            className={`shrink-0 rounded-full border px-5 py-2.5 text-sm font-medium transition-all duration-300 ${
+              activeCategory === 'All'
+                ? 'border-primary bg-primary text-primary-foreground shadow-lg shadow-primary/20'
+                : 'border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground'
+            }`}
+          >
+            All
+          </button>
+
+          {categories
+            .filter((category) => category.visible)
+            .map((category) => (
+              <button
+                key={category.id}
+                onClick={() => setActiveCategory(category.id)}
+                className={`shrink-0 rounded-full border px-5 py-2.5 text-sm font-medium transition-all duration-300 ${
+                  activeCategory === category.id
+                    ? 'border-primary bg-primary text-primary-foreground shadow-lg shadow-primary/20'
+                    : 'border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground'
+                }`}
+              >
+                {category.name}
+              </button>
+            ))}
         </div>
 
+        {/* Loading */}
+        {loading && (
+          <div className="py-20 text-center text-muted-foreground">
+            Loading portfolio projects...
+          </div>
+        )}
+
+        {/* Error */}
+        {!loading && error && (
+          <div className="rounded-2xl border border-destructive/30 bg-destructive/5 py-12 text-center">
+            <h3 className="text-lg font-semibold">Unable to load portfolio</h3>
+            <p className="mt-2 text-sm text-muted-foreground">{error}</p>
+          </div>
+        )}
+
         {/* Project Cards */}
-        <motion.div
-          layout
-          className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
-        >
-          {filteredProjects.map((project, index) => (
-            <motion.article
+        {!loading && !error && (
+          <>
+            <motion.div
               layout
-              key={project.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: index * 0.05 }}
-              className="group overflow-hidden rounded-2xl border border-border bg-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5"
+              className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
             >
-              <div className="relative aspect-[16/11] overflow-hidden bg-muted">
-                <img
-                  src={project.image}
-                  alt={project.title}
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
+              {filteredProjects.map((project, index) => (
+                <motion.article
+                  layout
+                  key={project.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: index * 0.05 }}
+                  className="group overflow-hidden rounded-2xl border border-border bg-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5"
+                >
+                  <div className="relative aspect-[16/11] overflow-hidden bg-muted">
+                    <img
+                      src={project.image}
+                      alt={project.title}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
 
-                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-70" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-70" />
 
-                <span className="absolute bottom-4 left-4 rounded-full border border-white/20 bg-black/50 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md">
-                  {project.category}
-                </span>
+                    <span className="absolute bottom-4 left-4 rounded-full border border-white/20 bg-black/50 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md">
+                      {categoryName(project.categoryId)}
+                    </span>
 
-                {project.link && (
-                  <a
-                    href={project.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Open ${project.title}`}
-                    className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white text-black transition-transform duration-300 hover:scale-110"
-                  >
-                    <ExternalLink className="h-4 w-4" />
-                  </a>
-                )}
-              </div>
+                    {project.projectUrl && (
+                      <a
+                        href={project.projectUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Open ${project.title}`}
+                        className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white text-black transition-transform duration-300 hover:scale-110"
+                      >
+                        <ExternalLink className="h-4 w-4" />
+                      </a>
+                    )}
+                  </div>
 
-              <div className="p-6">
-                <div className="flex items-start justify-between gap-3">
-                  <h3 className="text-xl font-semibold tracking-tight">
-                    {project.title}
-                  </h3>
-                  <ArrowUpRight className="mt-1 h-5 w-5 shrink-0 text-muted-foreground transition-all duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-primary" />
-                </div>
+                  <div className="p-6">
+                    <div className="flex items-start justify-between gap-3">
+                      <h3 className="text-xl font-semibold tracking-tight">
+                        {project.title}
+                      </h3>
+                      <ArrowUpRight className="mt-1 h-5 w-5 shrink-0 text-muted-foreground transition-all duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-primary" />
+                    </div>
 
-                <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                  {project.description}
+                    <p className="mt-3 text-sm leading-7 text-muted-foreground">
+                      {project.description}
+                    </p>
+                  </div>
+                </motion.article>
+              ))}
+            </motion.div>
+
+            {filteredProjects.length === 0 && (
+              <div className="rounded-2xl border border-dashed border-border py-20 text-center">
+                <Layers3 className="mx-auto h-10 w-10 text-muted-foreground" />
+                <h3 className="mt-4 text-lg font-semibold">
+                  No projects found
+                </h3>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  There are no projects in this category yet.
                 </p>
               </div>
-            </motion.article>
-          ))}
-        </motion.div>
-
-        {filteredProjects.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-border py-20 text-center">
-            <Layers3 className="mx-auto h-10 w-10 text-muted-foreground" />
-            <h3 className="mt-4 text-lg font-semibold">
-              No projects found
-            </h3>
-            <p className="mt-2 text-sm text-muted-foreground">
-              There are no projects in this category yet.
-            </p>
-          </div>
+            )}
+          </>
         )}
       </section>
 
