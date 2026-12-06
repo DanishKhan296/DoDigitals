@@ -118,10 +118,11 @@ function Hero({ hero }: { hero: AppSettings['hero'] }) {
           />
           <div className="animate-float overflow-hidden rounded-3xl border shadow-2xl shadow-primary/20 ring-1 ring-border">
             <ImageOrThumb
-              src={hero.image}
-              alt="Do Digitals — digital agency and learning academy"
-              className="aspect-[4/3] w-full object-cover"
-            />
+  src={hero.image}
+  alt="Do Digitals — digital agency and learning academy"
+  className="aspect-[4/3] w-full object-cover"
+  priority
+/>
           </div>
         </motion.div>
       </div>

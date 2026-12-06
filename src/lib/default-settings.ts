@@ -33,6 +33,7 @@ export function defaultSettings(): AppSettings {
         { id: 'n4', label: 'Courses', href: '/courses', visible: true },
         { id: 'n5', label: 'Software', href: '/software', visible: true },
         { id: 'n7', label: 'AI Automation', href: '/ai-automation', visible: true },
+        { id: 'n8', label: 'Tools', href: '/tools', visible: true },
         { id: 'n6', label: 'Contact', href: '/contact', visible: true },
       ],
       cta: { label: 'Get Started', href: '/contact' },

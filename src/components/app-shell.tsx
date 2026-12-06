@@ -46,23 +46,47 @@ function NotFound({ navigate }: { navigate: (to: string) => void }) {
 function Shell() {
   const { path, navigate } = useHashRoute()
   const { refresh } = useSession()
-  const { settings, setupRequired } = useSetupStatus()
+  const { settings, setupRequired, loading } = useSetupStatus()
 
   useEffect(() => {
     void refresh()
   }, [refresh])
 
   const view = useMemo(() => {
-    if (path.startsWith('/admin')) return { kind: 'admin' as const }
-    if (path.startsWith('/dashboard') || path.startsWith('/learn')) return { kind: 'student' as const }
-    if (path === '/login' || path === '/register') return { kind: 'auth' as const }
-    if (path === '/' || path === '') return { kind: 'marketing' as const, subpath: '/' }
-    if (['/about', '/services', '/ai-automation', '/courses', '/software', '/contact'].some((p) => path === p || path.startsWith(`${p}/`)))
-      return { kind: 'marketing' as const, subpath: path }
-    return { kind: 'notfound' as const }
-  }, [path])
+  if (path.startsWith('/admin')) return { kind: 'admin' as const }
 
-  if (setupRequired) return <SetupScreen />
+  if (path.startsWith('/dashboard') || path.startsWith('/learn')) {
+    return { kind: 'student' as const }
+  }
+
+  if (path === '/login' || path === '/register') {
+    return { kind: 'auth' as const }
+  }
+
+  if (path === '/' || path === '') {
+    return { kind: 'marketing' as const, subpath: '/' }
+  }
+
+  if (
+    [
+  '/about',
+  '/services',
+  '/ai-automation',
+  '/courses',
+  '/software',
+  '/contact',
+  '/portfolio',
+  '/tools',
+]
+      .some((p) => path === p || path.startsWith(`${p}/`))
+  ) {
+    return { kind: 'marketing' as const, subpath: path }
+  }
+
+  return { kind: 'notfound' as const }
+}, [path])
+if (loading) return <PageLoader />
+if (setupRequired) return <SetupScreen />
 
   return (
     <div className="flex min-h-screen flex-col">

@@ -58,7 +58,8 @@ export default function RootLayout({
       <body
         className={`${inter.variable} ${spaceGrotesk.variable} font-sans antialiased bg-background text-foreground`}
       >
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}
+  disableTransitionOnChange>
           {children}
           <Toaster richColors position="top-right" closeButton />
         </ThemeProvider>

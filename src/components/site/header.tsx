@@ -76,7 +76,9 @@ export function Header({ currentPath }: { currentPath: string }) {
       )}
     >
       <div className="container-x flex h-16 items-center justify-between gap-4">
-        <Logo onClick={() => go('/')} />
+        <div className="shrink-0 [&_*]:shrink-0">
+  <Logo onClick={() => go('/')} />
+</div>
 
         {/* Desktop nav */}
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">

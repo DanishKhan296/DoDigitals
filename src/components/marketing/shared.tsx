@@ -1,5 +1,6 @@
 'use client'
 
+import { useSettings } from '@/lib/client/settings'
 import { useCallback, useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { GraduationCap } from 'lucide-react'
@@ -77,17 +78,32 @@ export function PageHero({ eyebrow, title, subtitle }: { eyebrow?: string; title
  * Renders a plain <img>, or a decorative gradient tile with a GraduationCap
  * icon when the source URL is empty/undefined.
  */
+
 export function ImageOrThumb({
   src,
   alt,
   className,
   iconClassName,
+  priority = false,
 }: {
   src?: string
   alt: string
   className?: string
   iconClassName?: string
+  priority?: boolean
 }) {
+  const { loading } = useSettings()
+
+  if (loading) {
+    return (
+      <div
+        className={cn('animate-pulse bg-muted', className)}
+        role="img"
+        aria-label={`Loading ${alt}`}
+      />
+    )
+  }
+
   if (!src) {
     return (
       <div
@@ -98,14 +114,26 @@ export function ImageOrThumb({
         role="img"
         aria-label={alt}
       >
-        <GraduationCap className={cn('h-10 w-10 text-primary/70', iconClassName)} aria-hidden="true" />
+        <GraduationCap
+          className={cn('h-10 w-10 text-primary/70', iconClassName)}
+          aria-hidden="true"
+        />
       </div>
     )
   }
+
   return (
-    <img src={src} alt={alt} loading="lazy" className={className} />
-  )
+  <img
+    src={src}
+    alt={alt}
+    loading={priority ? 'eager' : 'lazy'}
+    fetchPriority={priority ? 'high' : 'auto'}
+    decoding="async"
+    className={className}
+  />
+)
 }
+
 
 // ─── Data fetching helper ────────────────────────────────────────────────────
 

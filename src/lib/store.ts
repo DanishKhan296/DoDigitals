@@ -26,8 +26,11 @@ export type Collection =
   | 'software_requests'
   | 'ai_inquiries'
   | 'certificate_applications'
+  | 'portfolio_projects'
+  | 'portfolio_categories'
+  | 'tools'
 
-export const COLLECTIONS: Collection[] = [
+export const COLLECTION: Collection[] = [
   'users',
   'media',
   'services',
@@ -45,6 +48,9 @@ export const COLLECTIONS: Collection[] = [
   'software_requests',
   'ai_inquiries',
   'certificate_applications',
+  'portfolio_projects',
+  'portfolio_categories',
+  'tools',
 ]
 
 export interface BaseRecord {

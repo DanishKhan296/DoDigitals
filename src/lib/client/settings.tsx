@@ -30,9 +30,11 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const refresh = useCallback(async () => {
     try {
       const { settings: raw } = await api.settings.get()
+      console.log('SETTINGS API SUCCESS')
       setSettings({ ...defaultSettings(), ...(raw as Partial<AppSettings>) })
       setSetupRequired(false)
     } catch (err) {
+      console.error('SETTINGS API ERROR:', err)
       // The backend returns 503 + code DB_SETUP while the Supabase schema is missing.
       const isSetup =
         err instanceof Error &&

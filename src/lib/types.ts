@@ -1,3 +1,4 @@
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Do Digitals — Domain Types (single source of truth, shared client + server)
 // ─────────────────────────────────────────────────────────────────────────────
@@ -67,15 +68,35 @@ export interface Category {
   updatedAt: string
 }
 
+export interface PortfolioCategory {
+  id: string
+  name: string
+  slug: string
+  description?: string
+  order: number
+  visible: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export interface PortfolioProject {
+  id: string
+  title: string
+  slug: string
+  categoryId: string
+  description: string
+  image: string
+  projectUrl?: string
+  order: number
+  visible: boolean
+  featured: boolean
+  createdAt: string
+  updatedAt: string
+}
+
 export type CourseType = 'free' | 'paid'
 export type CourseLevel = 'Beginner' | 'Intermediate' | 'Advanced' | 'All Levels'
-/**
- * How the course material is delivered:
- *  - standard: modules + lessons built in the editor (legacy/default)
- *  - pdf:      a single downloadable PDF document
- *  - video:    an uploaded video file or an external video link
- * `undefined`/`standard` keeps every existing course behaving exactly as before.
- */
+
 export type CourseContentType = 'standard' | 'pdf' | 'video'
 
 export interface Course {
@@ -95,13 +116,10 @@ export interface Course {
   requirements: string[]
   language: string
   durationHours: number
-  /** Content delivery mode — defaults to 'standard' when absent. */
   contentType?: CourseContentType
-  /** Uploaded course file path in the private `course-files` bucket (PDF or video). */
   contentFileUrl?: string
   contentFileName?: string
   contentFileSize?: number
-  /** External video link (YouTube/Vimeo/direct URL) for video courses. */
   contentLink?: string
   published: boolean
   featured: boolean
@@ -165,7 +183,25 @@ export interface LessonProgress {
 
 export type PaymentStatus = 'pending' | 'approved' | 'rejected'
 
-// ─── Software Store ───────────────────────────────────────────────────────────
+// ─── Digital Tools ─────────────────────────────────────────────────────────
+
+export interface Tool {
+  id: string
+  title: string
+  slug: string
+  category: string
+  description: string
+  icon: string
+  published: boolean
+  order: number
+  html?: string
+  css?: string
+  javascript?: string
+  createdAt: string
+  updatedAt: string
+}
+
+// ─── Software Store ─────────────────────────────────────────────────────────
 
 export type SoftwareType = 'free' | 'paid'
 
@@ -185,11 +221,9 @@ export interface Software {
   features: string[]
   requirements: string[]
   version?: string
-  /** Uploaded file path (private bucket) or external download URL for the installer */
   fileUrl?: string
   fileName?: string
   fileSize?: number
-  /** Uploaded installation guide path or external URL */
   guideUrl?: string
   guideName?: string
   downloads: number
@@ -246,6 +280,7 @@ export interface Message {
   read: boolean
   archived: boolean
   createdAt: string
+  updatedAt: string
 }
 
 // ─── AI Automation ───────────────────────────────────────────────────────────
@@ -258,7 +293,6 @@ export interface AiInquiry {
   email: string
   phone?: string
   company?: string
-  /** Slug of the automation service the inquiry is about. */
   service: string
   serviceLabel: string
   budget?: string
@@ -288,10 +322,8 @@ export interface CertificateApplication {
   adminNote?: string
   reviewedAt?: string
   reviewedBy?: string
-  /** Uploaded certificate path in the private `certificates` bucket, or external URL. */
   certificateUrl?: string
   certificateName?: string
-  /** Issued certificate serial (generated on approval). */
   serial?: string
   issuedAt?: string
   createdAt: string
@@ -454,8 +486,6 @@ export interface AiAssistantSettings {
   quickQuestions: string[]
   visible: boolean
 }
-
-// ─── AI Automation section ──────────────────────────────────────────────────
 
 export interface AiAutomationItem {
   id: string

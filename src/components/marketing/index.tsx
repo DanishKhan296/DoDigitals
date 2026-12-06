@@ -12,6 +12,8 @@ import { MarketingHome } from './home'
 import { ServicesPage } from './services'
 import { SoftwareDetailPage } from './software-detail'
 import { SoftwareStorePage } from './software-list'
+import { PortfolioPage } from './portfolio-page'
+import { ToolsPage } from './tools'
 
 /**
  * Public marketing SPA — hash-routed by AppShell.
@@ -22,6 +24,8 @@ export default function MarketingApp({ subpath }: { subpath: string }) {
   if (subpath === '/' || subpath === '') return <MarketingHome />
   if (subpath === '/about') return <AboutPage />
   if (subpath === '/services') return <ServicesPage />
+  if (subpath === '/portfolio') return <PortfolioPage />
+  if (subpath === '/tools') return <ToolsPage />
   if (subpath === '/ai-automation') return <AiAutomationPage />
   if (subpath === '/courses') return <CoursesPage />
   if (subpath === '/software') return <SoftwareStorePage />

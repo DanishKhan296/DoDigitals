@@ -23,6 +23,8 @@ import type {
   Message,
   Module,
   PaymentRequest,
+  PortfolioCategory,
+  PortfolioProject,
   SafeUser,
   Service,
   Software,
@@ -30,6 +32,7 @@ import type {
   SoftwareRequestWithRefs,
   SoftwareWithCategory,
   Testimonial,
+  Tool,
 } from '@/lib/types'
 
 export class ApiError extends Error {
@@ -112,6 +115,20 @@ export type LessonInput = {
   order?: number
 }
 export type SoftwareInput = Partial<Omit<Software, 'id' | 'createdAt' | 'updatedAt' | 'slug' | 'downloads'>> & { slug?: string }
+export type ToolInput = Partial<Omit<Tool, 'id' | 'createdAt' | 'updatedAt'>> & {
+  slug?: string
+}
+
+
+export type PortfolioCategoryInput = Omit<
+  PortfolioCategory,
+  'id' | 'createdAt' | 'updatedAt' | 'slug'
+> & { slug?: string }
+
+export type PortfolioProjectInput = Omit<
+  PortfolioProject,
+  'id' | 'createdAt' | 'updatedAt' | 'slug'
+> & { slug?: string }
 
 // ─── API ─────────────────────────────────────────────────────────────────────
 
@@ -153,6 +170,32 @@ export const api = {
     update: (id: string, patch: Partial<ServiceInput>) =>
       request<{ service: Service }>(`/api/services/${id}`, json('PUT', patch)),
     remove: (id: string) => request<{ success: boolean }>(`/api/services/${id}`, { method: 'DELETE' }),
+  },
+
+  portfolio: {
+    list: (all = false) =>
+      request<{ projects: PortfolioProject[] }>(
+        `/api/portfolio${all ? '?all=1' : ''}`
+      ),
+    create: (input: PortfolioProjectInput) =>
+      request<{ project: PortfolioProject }>('/api/portfolio', json('POST', input)),
+    update: (id: string, patch: Partial<PortfolioProjectInput>) =>
+      request<{ project: PortfolioProject }>(`/api/portfolio/${id}`, json('PUT', patch)),
+    remove: (id: string) =>
+      request<{ success: boolean }>(`/api/portfolio/${id}`, { method: 'DELETE' }),
+  },
+
+  portfolioCategories: {
+    list: (all = false) =>
+      request<{ categories: PortfolioCategory[] }>(
+        `/api/portfolio-categories${all ? '?all=1' : ''}`
+      ),
+    create: (input: PortfolioCategoryInput) =>
+      request<{ category: PortfolioCategory }>('/api/portfolio-categories', json('POST', input)),
+    update: (id: string, patch: Partial<PortfolioCategoryInput>) =>
+      request<{ category: PortfolioCategory }>(`/api/portfolio-categories/${id}`, json('PUT', patch)),
+    remove: (id: string) =>
+      request<{ success: boolean }>(`/api/portfolio-categories/${id}`, { method: 'DELETE' }),
   },
 
   categories: {
@@ -217,7 +260,25 @@ export const api = {
       request<{ software: Software }>(`/api/software/${id}`, json('PUT', patch)),
     remove: (id: string) => request<{ success: boolean }>(`/api/software/${id}`, { method: 'DELETE' }),
   },
+  tools: {
+    list: (opts?: { all?: boolean; q?: string; category?: string }) => {
+      const p = new URLSearchParams()
+      if (opts?.all) p.set('all', '1')
+      if (opts?.q) p.set('q', opts.q)
+      if (opts?.category) p.set('category', opts.category)
 
+      const qs = p.toString()
+      return request<{ tools: Tool[] }>(
+        `/api/tools${qs ? `?${qs}` : ''}`
+      )
+    },
+    create: (input: ToolInput) =>
+      request<{ tool: Tool }>('/api/tools', json('POST', input)),
+    update: (id: string, patch: Partial<ToolInput>) =>
+      request<{ tool: Tool }>(`/api/tools/${id}`, json('PUT', patch)),
+    remove: (id: string) =>
+      request<{ success: boolean }>(`/api/tools/${id}`, { method: 'DELETE' }),
+  },
   softwareRequests: {
     list: (all = false) =>
       request<{ requests: SoftwareRequestWithRefs[] }>(
